@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تكافل الحردان - سجل الأعضاء</title>
+    <meta name="theme-color" content="#1e3a8a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+        
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .app-header h1 {
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .login-tabs {
+            display: flex;
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-light);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            width: auto;
+        }
+
+        .btn-edit {
+            background: #f59e0b;
+            color: white;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            width: auto;
+            margin-left: 6px;
+        }
+
+        .error-msg {
+            color: var(--danger);
+            background: #fef2f2;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            display: none;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .profile-badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-weight: 800;
+            font-size: 1.05rem;
+        }
+
+        .admin-badge {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .search-box {
+            margin-bottom: 16px;
+        }
+
+        .member-item {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .member-details h4 {
+            font-size: 1.05rem;
+            margin-bottom: 4px;
+        }
+
+        .member-details p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .member-actions {
+            display: flex;
+            flex-shrink: 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .loader {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 15px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+<header class="app-header">
+    <h1>تكافل الحردان</h1>
+    <button id="logoutBtn" class="logout-btn" onclick="window.logout()">خروج</button>
+</header>
+
+<div class="container">
+
+    <!-- 1. شاشة تسجيل الدخول -->
+    <div id="loginView" class="card">
+        <div class="login-tabs">
+            <button class="tab-btn active" id="tabUser" onclick="window.switchTab('user')">دخول الأعضاء</button>
+            <button class="tab-btn" id="tabAdmin" onclick="window.switchTab('admin')">دخول الإدارة (Admin)</button>
+        </div>
+
+        <div id="loginError" class="error-msg"></div>
+
+        <!-- نموذج دخول العضو -->
+        <form id="userLoginForm" onsubmit="window.handleUserLogin(event)">
+            <div class="form-group">
+                <label>رقم العضو أو رقم الهاتف</label>
+                <input type="text" id="userIdentifier" class="form-control" placeholder="أدخل رقم العضو أو الهاتف" required>
+            </div>
+            <div class="form-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="userPassword" class="form-control" placeholder="أدخل كلمة المرور" required>
+            </div>
+            <button type="submit" id="userLoginBtn" class="btn btn-primary">تسجيل الدخول</button>
+        </form>
+
+        <!-- نموذج دخول الأدمن -->
+        <form id="adminLoginForm" class="hidden" onsubmit="window.handleAdminLogin(event)">
+            <div class="form-group">
+                <label>اسم المسؤول (الأدمن)</label>
+                <select id="adminName" class="form-control" required>
+                    <option value="">-- اختر اسم المسؤول --</option>
+                    <option value="هيثم خليف الحردان">هيثم خليف الحردان</option>
+                    <option value="نايف منور الحردان">نايف منور الحردان</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>رمز الدخول السري للأدمن</label>
+                <input type="password" id="adminPassword" class="form-control" placeholder="أدخل الرمز السري" required>
+            </div>
+            <button type="submit" class="btn btn-primary">دخول لوحة الإدارة</button>
+        </form>
+    </div>
+
+    <!-- 2. شاشة العضو (يرى بياناته فقط) -->
+    <div id="userDashboard" class="card hidden">
+        <span class="profile-badge">حساب عضو - عرض خاص</span>
+        <h2 id="profName" style="margin-bottom: 15px;"></h2>
+        
+        <div class="info-row">
+            <span class="info-label">رقم العضو:</span>
+            <span class="info-value" id="profMemberId"></span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">رقم الهاتف:</span>
+            <span class="info-value" id="profPhone" dir="ltr"></span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">الحالة:</span>
+            <span class="info-value" style="color: var(--success);">نشط</span>
+        </div>
+    </div>
+
+    <!-- 3. شاشة الأدمن (تحكم كامل لهيثم ونايف فقط) -->
+    <div id="adminDashboard" class="hidden">
+        <div class="card">
+            <span class="profile-badge admin-badge" id="welcomeAdminBadge"></span>
+            <h3 style="margin-bottom: 15px;">إضافة / تعديل بيانات عضو</h3>
+            <form id="memberForm" onsubmit="window.saveMember(event)">
+                <input type="hidden" id="editDocId" value="">
+                <div class="form-group">
+                    <label>الاسم الكامل للعضو</label>
+                    <input type="text" id="mName" class="form-control" placeholder="الاسم الرباعي" required>
+                </div>
+                <div class="form-group">
+                    <label>رقم العضو</label>
+                    <input type="text" id="mId" class="form-control" placeholder="مثال: 101" required>
+                </div>
+                <div class="form-group">
+                    <label>رقم الهاتف</label>
+                    <input type="tel" id="mPhone" class="form-control" placeholder="07XXXXXXXX" required>
+                </div>
+                <div class="form-group">
+                    <label>كلمة مرور العضو</label>
+                    <input type="text" id="mPass" class="form-control" placeholder="كلمة مرور للدخول" required>
+                </div>
+                <button type="submit" class="btn btn-success" id="saveBtn">حفظ العضو</button>
+                <button type="button" class="btn hidden" id="cancelEditBtn" onclick="window.cancelEdit()" style="margin-top: 8px; background: #cbd5e1; color: #0f172a;">إلغاء التعديل</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 12px;">قائمة جميع الأعضاء (<span id="totalCount">0</span>)</h3>
+            <div class="search-box">
+                <input type="text" id="searchInput" class="form-control" placeholder="ابحث بالاسم، رقم العضو، أو الهاتف..." onkeyup="window.filterMembers()">
+            </div>
+            <div id="membersList"><div class="loader">جاري تحميل البيانات...</div></div>
+        </div>
+    </div>
+
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { 
+        getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot, query, orderBy 
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAYG8RdvqQ8Tb5Aa0RzSlqu8mqEJhViWMM",
+        authDomain: "al-hardan-takaful.firebaseapp.com",
+        projectId: "al-hardan-takaful",
+        storageBucket: "al-hardan-takaful.firebasestorage.app",
+        messagingSenderId: "31030342136",
+        appId: "1:31030342136:web:d14fbfa2186b9acb87260d",
+        measurementId: "G-M6HN88K9VW"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const membersCol = collection(db, "members");
+
+    // حسابات الأدمن المعتمدة حصراً
+    const ADMINS = {
+        "هيثم خليف الحردان": "admin123",
+        "نايف منور الحردان": "admin456"
+    };
+
+    let allMembersCache = [];
+    let unsubscribeSnapshot = null;
+
+    window.switchTab = function(type) {
+        document.getElementById('loginError').style.display = 'none';
+        if (type === 'user') {
+            document.getElementById('tabUser').classList.add('active');
+            document.getElementById('tabAdmin').classList.remove('active');
+            document.getElementById('userLoginForm').classList.remove('hidden');
+            document.getElementById('adminLoginForm').classList.add('hidden');
+        } else {
+            document.getElementById('tabAdmin').classList.add('active');
+            document.getElementById('tabUser').classList.remove('active');
+            document.getElementById('adminLoginForm').classList.remove('hidden');
+            document.getElementById('userLoginForm').classList.add('hidden');
+        }
+    };
+
+    function showError(msg) {
+        const err = document.getElementById('loginError');
+        err.textContent = msg;
+        err.style.display = 'block';
+    }
+
+    // دخول العضو (يقرأ بياناته فقط من السحابة)
+    window.handleUserLogin = async function(e) {
+        e.preventDefault();
+        const identifier = document.getElementById('userIdentifier').value.trim();
+        const pass = document.getElementById('userPassword').value.trim();
+        const btn = document.getElementById('userLoginBtn');
+
+        btn.disabled = true;
+        btn.textContent = "جاري التحقق...";
+        document.getElementById('loginError').style.display = 'none';
+
+        try {
+            const snapshot = await getDocs(membersCol);
+            let foundMember = null;
+
+            snapshot.forEach((docSnap) => {
+                const data = docSnap.data();
+                if ((data.id === identifier || data.phone === identifier) && data.pass === pass) {
+                    foundMember = data;
+                }
+            });
+
+            if (foundMember) {
+                document.getElementById('loginView').classList.add('hidden');
+                document.getElementById('userDashboard').classList.remove('hidden');
+                document.getElementById('logoutBtn').style.display = 'block';
+
+                document.getElementById('profName').textContent = foundMember.name;
+                document.getElementById('profMemberId').textContent = foundMember.id;
+                document.getElementById('profPhone').textContent = foundMember.phone;
+            } else {
+                showError("بيانات الدخول غير صحيحة، أو لم يتم تسجيل العضو بعد.");
+            }
+        } catch (error) {
+            console.error(error);
+            showError("خطأ في الاتصال بقاعدة البيانات. تأكد من تفعيل Firestore.");
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "تسجيل الدخول";
+        }
+    };
+
+    // دخول الأدمن (هيثم أو نايف فقط)
+    window.handleAdminLogin = function(e) {
+        e.preventDefault();
+        const adminName = document.getElementById('adminName').value;
+        const pass = document.getElementById('adminPassword').value.trim();
+
+        if (ADMINS[adminName] && ADMINS[adminName] === pass) {
+            document.getElementById('loginView').classList.add('hidden');
+            document.getElementById('adminDashboard').classList.remove('hidden');
+            document.getElementById('logoutBtn').style.display = 'block';
+            document.getElementById('welcomeAdminBadge').textContent = "أدمن: " + adminName;
+            listenToMembers();
+        } else {
+            showError("رمز الدخول السري للأدمن غير صحيح.");
+        }
+    };
+
+    // الاستماع الفوري للتغييرات في قاعدة البيانات للأدمن
+    function listenToMembers() {
+        const q = query(membersCol);
+        unsubscribeSnapshot = onSnapshot(q, (snapshot) => {
+            allMembersCache = [];
+            snapshot.forEach((docSnap) => {
+                allMembersCache.push({ docId: docSnap.id, ...docSnap.data() });
+            });
+            allMembersCache.sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+            window.filterMembers();
+        }, (error) => {
+            console.error(error);
+            document.getElementById('membersList').innerHTML = '<div class="error-msg" style="display:block;">تأكد من تفعيل Firestore Database بوضع Test Mode</div>';
+        });
+    }
+
+    window.filterMembers = function() {
+        const queryText = document.getElementById('searchInput').value.trim().toLowerCase();
+        const listDiv = document.getElementById('membersList');
+        listDiv.innerHTML = '';
+
+        const filtered = allMembersCache.filter(m => 
+            (m.name && m.name.toLowerCase().includes(queryText)) || 
+            (m.id && m.id.includes(queryText)) || 
+            (m.phone && m.phone.includes(queryText))
+        );
+
+        document.getElementById('totalCount').textContent = filtered.length;
+
+        if (filtered.length === 0) {
+            listDiv.innerHTML = '<p style="text-align:center; color:#64748b; padding:15px;">لا يوجد أعضاء مسجلين حالياً.</p>';
+            return;
+        }
+
+        filtered.forEach((m) => {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'member-item';
+            itemDiv.innerHTML = `
+                <div class="member-details">
+                    <h4>${m.name}</h4>
+                    <p>رقم العضو: <strong>${m.id}</strong> | الهاتف: <span dir="ltr">${m.phone}</span></p>
+                    <p style="font-size:0.8rem; color:#94a3b8;">كلمة المرور: ${m.pass}</p>
+                </div>
+                <div class="member-actions">
+                    <button class="btn btn-edit">تعديل</button>
+                    <button class="btn btn-danger">حذف</button>
+                </div>
+            `;
+            itemDiv.querySelector('.btn-edit').onclick = () => window.editMember(m);
+            itemDiv.querySelector('.btn-danger').onclick = () => window.deleteMember(m.docId, m.name);
+            listDiv.appendChild(itemDiv);
+        });
+    };
+
+    window.saveMember = async function(e) {
+        e.preventDefault();
+        const editDocId = document.getElementById('editDocId').value;
+        const saveBtn = document.getElementById('saveBtn');
+        
+        const memberObj = {
+            name: document.getElementById('mName').value.trim(),
+            id: document.getElementById('mId').value.trim(),
+            phone: document.getElementById('mPhone').value.trim(),
+            pass: document.getElementById('mPass').value.trim()
+        };
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = "جاري الحفظ...";
+
+        try {
+            if (editDocId === "") {
+                // التحقق من عدم تكرار رقم العضو
+                if (allMembersCache.some(m => m.id === memberObj.id)) {
+                    alert("رقم العضو موجود مسبقاً! اختر رقماً آخر.");
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = "حفظ العضو";
+                    return;
+                }
+                await addDoc(membersCol, memberObj);
+            } else {
+                const docRef = doc(db, "members", editDocId);
+                await updateDoc(docRef, memberObj);
+                window.cancelEdit();
+            }
+            document.getElementById('memberForm').reset();
+        } catch (error) {
+            console.error(error);
+            alert("حدث خطأ أثناء الحفظ. تأكد من إعدادات Firestore.");
+        } finally {
+            saveBtn.disabled = false;
+            if (document.getElementById('editDocId').value === "") {
+                saveBtn.textContent = "حفظ العضو";
+            }
+        }
+    };
+
+    window.editMember = function(m) {
+        document.getElementById('mName').value = m.name;
+        document.getElementById('mId').value = m.id;
+        document.getElementById('mPhone').value = m.phone;
+        document.getElementById('mPass').value = m.pass;
+        document.getElementById('editDocId').value = m.docId;
+        document.getElementById('saveBtn').textContent = "تحديث البيانات";
+        document.getElementById('cancelEditBtn').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.cancelEdit = function() {
+        document.getElementById('memberForm').reset();
+        document.getElementById('editDocId').value = "";
+        document.getElementById('saveBtn').textContent = "حفظ العضو";
+        document.getElementById('cancelEditBtn').classList.add('hidden');
+    };
+
+    window.deleteMember = async function(docId, name) {
+        if (confirm(`هل أنت متأكد من حذف العضو (${name}) نهائياً؟`)) {
+            try {
+                await deleteDoc(doc(db, "members", docId));
+            } catch (error) {
+                console.error(error);
+                alert("فشل الحذف.");
+            }
+        }
+    };
+
+    window.logout = function() {
+        if (unsubscribeSnapshot) {
+            unsubscribeSnapshot();
+            unsubscribeSnapshot = null;
+        }
+        document.getElementById('userDashboard').classList.add('hidden');
+        document.getElementById('adminDashboard').classList.add('hidden');
+        document.getElementById('logoutBtn').style.display = 'none';
+        document.getElementById('loginView').classList.remove('hidden');
+        document.getElementById('userLoginForm').reset();
+        document.getElementById('adminLoginForm').reset();
+        document.getElementById('loginError').style.display = 'none';
+    };
+</script>
+
+</body>
+</html>
